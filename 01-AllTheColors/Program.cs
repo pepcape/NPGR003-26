@@ -1,8 +1,7 @@
 ﻿using CommandLine;
 using SixLabors.ImageSharp;
-using SixLabors.ImageSharp.ColorSpaces;
-using SixLabors.ImageSharp.ColorSpaces.Conversion;
 using SixLabors.ImageSharp.PixelFormats;
+using SixLabors.ImageSharp.ColorProfiles;
 
 namespace _01_AllTheColors;
 
@@ -47,11 +46,13 @@ internal class Program
     Parser.Default.ParseArguments<Options>(args)
        .WithParsed<Options>(o =>
        {
+         ColorProfileConverter converter = new();
+
          if (o.Hsv1 != null && o.Hsv1.Count() >= 3)
          {
            var hsvList = o.Hsv1.ToList();
            var hsvColor = new Hsv(hsvList[0], hsvList[1], hsvList[2]);
-           var rgbColor = ColorSpaceConverter.ToRgb(hsvColor);
+           var rgbColor = converter.Convert<Hsv, Rgb>(hsvColor);
            FirstColor = new Rgba32(rgbColor.R, rgbColor.G, rgbColor.B);
          }
 
@@ -59,7 +60,7 @@ internal class Program
          {
            var hsvList = o.Hsv2.ToList();
            var hsvColor = new Hsv(hsvList[0], hsvList[1], hsvList[2]);
-           var rgbColor = ColorSpaceConverter.ToRgb(hsvColor);
+           var rgbColor = converter.Convert<Hsv, Rgb>(hsvColor);
            SecondColor = new Rgba32(rgbColor.R, rgbColor.G, rgbColor.B);
          }
 
